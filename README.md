@@ -96,6 +96,7 @@ Each cube transfer follows this sequence:
    *(overlaps with right arm moving to next cube in Experiment 2)*
 
 ## Project Structure
+```bash
 ├── main.py                # Entry point, task orchestration
 ├── planners.py            # RRT* implementation and path caching
 ├── RRTTree.py             # Tree data structure with children map
@@ -108,6 +109,8 @@ Each cube transfer follows this sequence:
 ├── visualizer.py          # 3D workspace visualization
 ├── plan_fixed.json        # Pre-computed reference plan
 └── outputs/               # Execution logs, plans, and demo recordings
+```
+
 
 ## Running
 
