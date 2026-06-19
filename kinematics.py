@@ -9,7 +9,10 @@ class UR5e_PARAMS(object):
     @param tool_lenght - the lenght of the tool [meters]. for the gripper, set 0.135 meter 
     '''
     def __init__(self, inflation_factor=1.0, tool_lenght=0.145): #0.135 => 0.185
-                    # alpha, a, d, theta_const
+
+        self.tool_length = tool_lenght
+
+        # alpha, a, d, theta_const
         self.ur_DH = [ [0, 0, 0.1625, 0], # shoulder - > base_link
                     [np.pi/2, 0,0, 0], #upper_arm_link - > shoulder
                     [0, -0.425, 0, 0], # forearm_link -> upper_arm_link
@@ -50,6 +53,9 @@ class UR5e_PARAMS(object):
         self.sphere_radius = dict()
         for key, val in self.min_sphere_radius.items():
             self.sphere_radius[key] = val * inflation_factor
+
+
+
 
 
 class UR5e_without_camera_PARAMS(object):
@@ -99,6 +105,8 @@ class UR5e_without_camera_PARAMS(object):
         for key, val in self.min_sphere_radius.items():
             self.sphere_radius[key] = val * inflation_factor
 
+        self.tool_length = tool_lenght
+
 
 class Transform(object):
     '''
@@ -118,6 +126,7 @@ class Transform(object):
         self.robot_geometry = ur_params.ur_geometry
         self.local_sphere_coords = dict()
         self.location = np.array([ur_location[0], ur_location[1], ur_location[2], 1.0])
+        self.base=False
 
         # Create the base to world transformation matrix
         roll, pitch, yaw = ur_rotation
@@ -178,8 +187,12 @@ class Transform(object):
             global_sphere_coords[frame] = []
             for i in range(len(self.local_sphere_coords[frame])):
                 coords_in_base = np.matmul(trans_matrix[frame], self.local_sphere_coords[frame][i].T)
-                current_global_coords = np.matmul(self.base_transform, coords_in_base)
-                global_sphere_coords[frame].append(current_global_coords)
+                if not self.base:
+                    current_global_coords = np.matmul(self.base_transform, coords_in_base)
+                    global_sphere_coords[frame].append(current_global_coords)
+                else:
+                    global_sphere_coords[frame].append(coords_in_base)
+
         return global_sphere_coords
     
     def conf2sphere_coords(self, conf):
@@ -239,3 +252,11 @@ class Transform(object):
         transform_matrix_world_tool[0:3, 3] = position
         transform_matrix_base_tool = np.linalg.inv(self.base_transform) @ transform_matrix_world_tool
         return transform_matrix_base_tool
+
+    #added function
+    def get_base_orientation_in_world(self):
+        """
+        Returns the 3x3 rotation matrix of the base frame relative to the world frame.
+        """
+        # The top-left 3x3 submatrix of the base_transform is the rotation
+        return self.base_transform[0:3, 0:3]

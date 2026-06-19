@@ -20,6 +20,7 @@ class BaseRobot:
 
     def __init__(self, left_arm_ip, right_arm_ip):
         self.robot_left = None
+        self.optimised=True
         while self.robot_left is None:
             try:
                 self.robot_left = robot_interface.RobotInterfaceWithGripper(left_arm_ip)
@@ -38,17 +39,15 @@ class BaseRobot:
     def set_active_robot(self, robot_type:LocationType):
         if robot_type == LocationType.LEFT:
             self.active_robot = self.robot_left
-            self.arm_rotation_fix = self.left_arm_rotation_shift
+            # self.arm_rotation_fix = self.left_arm_rotation_shift
         if robot_type == LocationType.RIGHT:
             self.active_robot = self.robot_right
-            self.arm_rotation_fix = self.right_arm_rotation_shift
+            # self.arm_rotation_fix = self.right_arm_rotation_shift
 
     def move(self, config):
         dist = lambda a, b: np.linalg.norm(np.array(a) - np.array(b))
-        # print('Moving to:', config)
         try:
-            # print(f'moving to {config}')
-            self.active_robot.movej(config, acc=10, vel=0.5)
+            self.active_robot.movej(config, acc=1, vel=0.5)
         except:
             pass
 
@@ -60,6 +59,7 @@ class BaseRobot:
         # print('Moving to:', config)
         try:
             # print(f'moving to {config}')
+            # time.sleep(1)
             self.active_robot.movel(target_pose, acc=10, vel=0.5)
         except:
             pass
@@ -75,7 +75,7 @@ class BaseRobot:
         self.move(self.home)
 
     def get_config(self):
-        return self.active_robot.getj()
+        return self.active_robot.getActualQ()
 
     def get_pose(self):
         return self.active_robot.getl()
@@ -115,24 +115,41 @@ class BaseRobot:
                     # now move according to the path
                     curr_conf = step["path"][i][0]
                     if step["command"][i] == "move":
-                        # robot.move([curr_conf, conf])
-                        self.move_path(step["path"][i],False) # Default is false, this means the function will block until the movement has completed.
-                        # super(robot_interface.RobotInterfaceWithGripper, robot.active_robot).move_path([curr_conf, conf])
-                        # super(robot_interface.RobotInterfaceWithGripper, robot.active_robot).getInverseKinematics()
+                        if self.optimised== True:
+                            if step["command"][i+1] == "movel":
+                                self.move_path(step["path"][i], False)
+
+                            else:
+                                self.move_path(step["path"][i], True)
+
+                        else:
+                            # robot.move([curr_conf, conf])
+                            self.move_path(step["path"][i],False) # Default is false, this means the function will block until the movement has completed.
+                            # super(robot_interface.RobotInterfaceWithGripper, robot.active_robot).move_path([curr_conf, conf])
+                            # super(robot_interface.RobotInterfaceWithGripper, robot.active_robot).getInverseKinematics()
+
                     elif step["command"][i] == "movel":
+                        # time.sleep(1)
                         relative_pose = step["path"][i]
                         self.moveL_relative(relative_pose)
                     # lastly, check gripper post status
                     self.gripper_action(robot.active_robot, step["gripper_post"][i])
     def move_path(self, path, asynchronous = False):
         speed = 0.5
-        acceleration = 0.5
-        blend_radius = 0.05
+        acceleration = 1
+        blend_radius = 0.07
         path_with_params = [
             [*target_config, speed, acceleration, blend_radius] for target_config in path
         ]
         path_with_params[-1][-1] = 0 # reach the end point
+
         self.active_robot.moveJ(path_with_params, asynchronous=asynchronous)
+
+        curr_conf = self.get_config()
+
+        if np.max(np.abs(np.array(path[-1])-np.array(curr_conf))) > 0.08:
+            self.active_robot.moveJ(path[-1], asynchronous=asynchronous)
+
 
     def moveL_relative(self, relative_pose):
         self.active_robot.moveL_relative(relative_pose)
@@ -152,8 +169,8 @@ class BaseRobot:
 
 
 if __name__ == '__main__':
-    left_arm_ip = "TODO"#TODO
-    right_arm_ip = "TODO"#TODO
+    left_arm_ip = "192.168.0.11"  # TODO
+    right_arm_ip = "192.168.0.10"  # TODO
     experiment_json = "plan.json"
     robot = BaseRobot(left_arm_ip, right_arm_ip)
     robot.robot_left.move_home()

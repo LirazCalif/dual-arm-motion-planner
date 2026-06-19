@@ -1,0 +1,34 @@
+STEP: calculate meeting point for the test.
+STEP: searching meeting point
+STEP: success: found meeting point
+STEP: Meeting point found. RA: [ 0.41120983 -1.35845832  1.42615388 -0.06769555  0.41120983 -1.57079633], RB: [ 4.11209831e-01 -1.35845832e+00  1.42615388e+00 -6.76955517e-02
+  4.11209831e-01  1.40418495e-16]
+STEP: start planning the experiment.
+STEP: right_arm => [start -> cube pickup], left_arm static
+STEP: planning time - right arm: starting pose to 1st cube approach pose: 0.5385863780975342
+STEP: planning time - right arm: picking up a cube: go down: 1.8358230590820312e-05
+STEP: planning time - right arm: picking up a cube: go up: 1.0013580322265625e-05
+STEP: planning time - right arm: dual planning 1st cube approach to right wall: 0.5120358467102051
+STEP: planning time - left arm: dual planning starting pose left arm to left wall: 0.1479816436767578
+STEP: right_arm => [cube i -> meeting A], left_arm: [cube i => meeting B]
+STEP: planning time - left arm: left arm going forward and grasping the cube: 5.7220458984375e-06
+STEP: planning time - right arm: openning gripper: 1.0251998901367188e-05
+STEP: planning time - right arm: going backwards - away from the cube: 8.821487426757812e-06
+STEP: left_arm => [meeting point -> zone B], right_arm:[meeting point -> zone A]
+STEP: planning time - dual planning right arm: path from wall to : 0.4757845401763916
+STEP: planning time - dual planning - left arm: planning zone B to wall: 2.0265579223632812e-05
+STEP: left_arm => [meeting point -> zone B], right_arm ==> [metting point-> zone A]
+STEP: planning time - left arm: put cube down: 6.198883056640625e-06
+STEP: right_arm => [start -> cube pickup], left_arm static
+STEP: planning time - right arm: path from 1st cube approach position to the current cube approach position: 0.2207188606262207
+STEP: planning time - right arm: picking up the cube - going down: 3.2901763916015625e-05
+STEP: planning time - right arm: picking up the cube - going up: 1.2874603271484375e-05
+STEP: right_arm => [cube i -> meeting A], left_arm => [cube =>meeting B]
+STEP: planning time - right arm: dual path for right_arm => [cube i -> meeting A]: 0.0004115104675292969
+STEP: planning time - left arm: dual path for left_arm => [cube =>meeting B]: 0.0004115104675292969
+STEP: planning time - left arm: going forward and grasping the cube from right robot: 1.5020370483398438e-05
+STEP: planning time - right arm: openning gripper: 1.0728836059570312e-05
+STEP: planning time - right arm: going backwards from left robot: 9.775161743164062e-06
+STEP: left_arm => [meeting point -> zone B], right_arm static
+STEP: planning time - left arm: going from wall to zone B: 0.00044155120849609375
+STEP: planning time - left arm: putting down the cube in zone B: 1.1444091796875e-05

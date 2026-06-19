@@ -1,0 +1,11 @@
+# IDEs
+.idea/
+
+# Python caches
+__pycache__/
+*.pyc
+
+# Archives
+*.zip
+
+HW_4_211765391.pdf

@@ -13,6 +13,7 @@ class Environment(object):
     Environment class implements the physical robot's environment 
     '''
     def __init__(self, ur_params):
+
         self.radius = 0.025
         self.ur_params = ur_params
         self.obstacles_non_np = []
@@ -51,6 +52,10 @@ class Environment(object):
         right_area_right = right_area_left + area_size
         right_area_bottom = right_table_bottom + 25
         right_area_top = right_area_bottom + area_size
+        #optimisation
+        self.wall = False
+        self.wall_x_right = 0
+        self.wall_x_left = 0
         ## SET THE VARS
         self.active_arm = None
 

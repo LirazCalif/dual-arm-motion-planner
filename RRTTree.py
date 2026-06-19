@@ -19,7 +19,8 @@ class RRTTree(object):
         Returns the nearest state ID in the tree.
         @param config Sampled configuration.
         '''
-        dists = [self.bb.edge_cost(config, self.vertices[v].state) for v in self.vertices]
+        dists = [self.bb.compute_distance(config, self.vertices[v].state) for v in self.vertices]
+        # dists = [self.bb.edge_cost(config, self.vertices[v].state) for v in self.vertices]
         # for v in self.vertices:
         #     v_node = self.vertices[v]
         #     dists.append(self.bb.edge_cost(config, v_node.state))
@@ -35,7 +36,8 @@ class RRTTree(object):
         @param k Number of nearest neighbors to retrieve.
         '''
         # dists = []
-        dists = [self.bb.edge_cost(config, self.vertices[vid].state) for vid in self.vertices]
+        dists = [self.bb.compute_distance(config, self.vertices[vid].state) for vid in self.vertices]
+        # dists = [self.bb.edge_cost(config, self.vertices[vid].state) for vid in self.vertices]
         # for id in self.vertices:
         #     dists.append(self.bb.edge_cost(config, self.vertices[id].state))
 

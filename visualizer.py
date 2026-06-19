@@ -260,8 +260,7 @@ class Visualize_UR(object):
             self.draw_cubes(cubes)
             # self.draw_obstacles()
             self.show()
-            plt.show()
-    
+
     def show_all_experiment(self, experiment_json):
         # Opening JSON file
         with open(experiment_json, 'r') as openfile:
@@ -273,10 +272,60 @@ class Visualize_UR(object):
                     # display the movement
                     if step["command"][i] == "movel":
                         continue
-                    path = [np.array(path_conf) for path_conf in step["path"][i]]
-                    if step["description"][i] == "passing the cube.":
-                        self.show_stage_moving_single_arm(step["active_id"][i], path, np.array(step["static"][i]), step["cubes"][i],
-                                                            step["description"][i], True)
+                    active_id = step["active_id"][i]
+                    description = step["description"][i]
+                    cubes = step["cubes"][i]
+                    if active_id == "BOTH":
+                        path_data = step["path"][i]
+                        if len(path_data) == 2 and isinstance(path_data[0], list) and not isinstance(path_data[0][0], list):
+                             # path_data is [conf_R, conf_L]
+                             conf_right = np.array(path_data[0])
+                             conf_left = np.array(path_data[1])
+                             self.draw_two_robots(conf_right, conf_left, cubes, msg=description)
+                             self.save_plot()
+                             self.ax.axes.clear()
+                        else:
+                            path_right = np.array(path_data[0])
+                            path_left = np.array(path_data[1])
+                            self.show_dual_arm_move(path_right, path_left, cubes, msg=description)
+
                     else:
-                        self.show_stage_moving_single_arm(step["active_id"][i], path, np.array(step["static"][i]), step["cubes"][i],
-                                                            step["description"][i])
+                        path = [np.array(path_conf) for path_conf in step["path"][i]]
+                        if step["description"][i] == "passing the cube.":
+                            self.show_stage_moving_single_arm(step["active_id"][i], path, np.array(step["static"][i]), step["cubes"][i],
+                                                                step["description"][i], True)
+                        else:
+                            self.show_stage_moving_single_arm(step["active_id"][i], path, np.array(step["static"][i]), step["cubes"][i],
+                                                                step["description"][i])
+                            
+    
+    def show_dual_arm_move(self, path_right, path_left, cubes, msg="", sleep_time=0.02):
+        """
+        Animate both arms moving simultaneously.
+        assumes path_right and path_left are the same length.
+        """
+        confs_num = len(path_right) - 1
+        resolution =  5*np.pi / 180
+        
+        for i in range(confs_num):
+            # calculate maximum change to determine number of interpolation frames
+            diff_right = np.max(np.abs(path_right[i + 1] - path_right[i]))
+            diff_left = np.max(np.abs(path_left[i + 1] - path_left[i]))
+            max_diff = max(diff_right, diff_left)
+            
+            nums = max(int(max_diff / resolution), 2)
+            
+            # interpolate both paths synchronously
+            if i + 1 == confs_num:
+                right_confs = np.linspace(start=path_right[i], stop=path_right[i + 1], num=nums, endpoint=True)
+                left_confs = np.linspace(start=path_left[i], stop=path_left[i + 1], num=nums, endpoint=True)
+            else:
+                right_confs = np.linspace(start=path_right[i], stop=path_right[i + 1], num=nums, endpoint=False)
+                left_confs = np.linspace(start=path_left[i], stop=path_left[i + 1], num=nums, endpoint=False)
+            
+            # draw frames
+            for conf_right, conf_left in zip(right_confs, left_confs):
+                self.draw_two_robots(conf_right, conf_left, cubes, msg=msg)
+                self.save_plot()
+                time.sleep(sleep_time)
+                self.ax.axes.clear()
