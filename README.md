@@ -13,7 +13,7 @@ handoffs between arms.
 
 | Sequential Execution | Parallel Execution |
 |---|---|
-| [▶️ Watch](https://drive.google.com/file/d/1tADxAyCs8wMl5bzJIx-BQLnovZc56NSQ/view?usp=drive_link) | [▶️ Watch]([outputs/exp2.mp4](https://drive.google.com/file/d/1UzmMJqu2S-4oXQVdrlpGsGRGNhbwByy3/view?usp=drive_link)) |
+| [▶️ Watch](https://drive.google.com/file/d/1tADxAyCs8wMl5bzJIx-BQLnovZc56NSQ/view?usp=drive_link) | [▶️ Watch](https://drive.google.com/file/d/1UzmMJqu2S-4oXQVdrlpGsGRGNhbwByy3/view?usp=drive_link) |
 
 **Sequential Task**
 
